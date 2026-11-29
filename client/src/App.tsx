@@ -5,44 +5,20 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Shop from "./pages/Shop";
+import ProductDetail from "./pages/ProductDetail";
+import Dashboard from "./pages/Dashboard";
+import { CartDrawer, PageShell } from "./components/storefront";
+import { StoreProvider } from "./lib/store";
+import { useState } from "react";
 
-// NOTE: About pages
-// - When the app has many pages, lazy-load them instead of importing each one above:
-//   `const Foo = lazy(() => import("./pages/Foo"))`, and wrap `<Switch>` in `<Suspense>`
-// - A page imported above is fetched on every load, and Preview requests each source file
-//   separately, so the number of requests grows with the number of pages
-
-function Router() {
-  // make sure to consider if you need authentication for certain routes
-  return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
-  );
+function StorefrontRouter({ onCart }: { onCart: () => void }) {
+  return <PageShell onCart={onCart}><Switch><Route path="/" component={Home} /><Route path="/shop" component={Shop} /><Route path="/product/:id" component={ProductDetail} /><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch></PageShell>;
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
-  return (
-    <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
-    </ErrorBoundary>
-  );
+  const [cartOpen, setCartOpen] = useState(false);
+  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><StoreProvider><Toaster /><Switch><Route path="/dashboard" component={Dashboard} /><Route><StorefrontRouter onCart={() => setCartOpen(true)} /></Route></Switch><CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} /></StoreProvider></TooltipProvider></ThemeProvider></ErrorBoundary>;
 }
 
 export default App;
