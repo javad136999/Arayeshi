@@ -10,6 +10,7 @@ import ProductDetail from "./pages/ProductDetail";
 import Dashboard from "./pages/Dashboard";
 import { CartDrawer, PageShell } from "./components/storefront";
 import { StoreProvider } from "./lib/store";
+import { CatalogProvider } from "./lib/catalog";
 import { useState } from "react";
 
 function StorefrontRouter({ onCart }: { onCart: () => void }) {
@@ -18,7 +19,7 @@ function StorefrontRouter({ onCart }: { onCart: () => void }) {
 
 function App() {
   const [cartOpen, setCartOpen] = useState(false);
-  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><StoreProvider><Toaster /><Switch><Route path="/dashboard" component={Dashboard} /><Route><StorefrontRouter onCart={() => setCartOpen(true)} /></Route></Switch><CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} /></StoreProvider></TooltipProvider></ThemeProvider></ErrorBoundary>;
+  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><CatalogProvider><StoreProvider><Toaster /><Switch><Route path="/dashboard" component={Dashboard} /><Route><StorefrontRouter onCart={() => setCartOpen(true)} /></Route></Switch><CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} /></StoreProvider></CatalogProvider></TooltipProvider></ThemeProvider></ErrorBoundary>;
 }
 
 export default App;

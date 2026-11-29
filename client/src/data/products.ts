@@ -23,7 +23,7 @@ export type Product = {
 
 const storageBase = "/manus-storage/async-images/JvqVPVXdPfX83fG783giU1";
 
-export const products: Product[] = [
+export let products: Product[] = [
   {
     id: "lipstick-velvet-01",
     name: "رژلب ولوت مات شماره ۰۱",
@@ -173,7 +173,7 @@ export const products: Product[] = [
   },
 ];
 
-export const categories: { label: ProductCategory; count?: number }[] = [
+export let categories: { label: ProductCategory; count?: number }[] = [
   { label: "همه", count: products.length },
   { label: "آرایش", count: products.filter(p => p.category === "آرایش").length },
   { label: "مراقبت پوست", count: products.filter(p => p.category === "مراقبت پوست").length },
@@ -184,3 +184,15 @@ export const categories: { label: ProductCategory; count?: number }[] = [
 
 export const formatPrice = (price: number) => `${new Intl.NumberFormat("fa-IR").format(price)} تومان`;
 export const getProduct = (id: string) => products.find(product => product.id === id);
+
+export function replaceProducts(nextProducts: Product[]) {
+  products.splice(0, products.length, ...nextProducts);
+  categories = [
+    { label: "همه", count: products.length },
+    { label: "آرایش", count: products.filter(p => p.category === "آرایش").length },
+    { label: "مراقبت پوست", count: products.filter(p => p.category === "مراقبت پوست").length },
+    { label: "ابزار برقی", count: products.filter(p => p.category === "ابزار برقی").length },
+    { label: "ابزار غیربرقی", count: products.filter(p => p.category === "ابزار غیربرقی").length },
+    { label: "مو", count: products.filter(p => p.category === "مو").length },
+  ];
+}

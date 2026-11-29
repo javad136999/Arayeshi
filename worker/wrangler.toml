@@ -1,0 +1,21 @@
+name = "arayeshi-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arayeshi-db"
+database_id = "82464007-988c-484b-bb7f-ff9a50291667"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "b16a0b5e0e9a4612a6e0ce1ff8b6271b"
+
+# Add this binding after R2 is enabled and the bucket is created:
+# [[r2_buckets]]
+# binding = "PRODUCTS_BUCKET"
+# bucket_name = "arayeshi-products"
+
+[vars]
+ALLOWED_ORIGIN = "*"
