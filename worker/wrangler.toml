@@ -18,4 +18,4 @@ id = "b16a0b5e0e9a4612a6e0ce1ff8b6271b"
 # bucket_name = "arayeshi-products"
 
 [vars]
-ALLOWED_ORIGIN = "*"
+ALLOWED_ORIGIN = "https://arayeshii.vercel.app"
