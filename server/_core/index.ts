@@ -15,6 +15,12 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+  app.get("/api/appwrite-config", (_req, res) => res.json({
+    endpoint: (process.env.APPWRITE_ENDPOINT || "https://sgp.cloud.appwrite.io/v1").replace(/\/$/, ""),
+    projectId: process.env.APPWRITE_PROJECT_ID || "",
+    databaseId: "arayeshi",
+    productsCollectionId: "products",
+  }));
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
   });

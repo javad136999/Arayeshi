@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowUpLeft, ChevronLeft, Heart, Minus, Plus, Search, ShoppingBag, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Check, ChevronLeft, Heart, LogIn, Minus, Plus, Search, ShoppingBag, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { categories, formatPrice, type Product, type ProductCategory } from "@/data/products";
-import { useStore } from "@/lib/store";
+import { useStore, type CartLine } from "@/lib/store";
+import { createOrder } from "@/lib/appwriteClient";
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
@@ -38,6 +39,7 @@ export function Header({ onCart }: { onCart: () => void }) {
         </nav>
         <div className="header-actions">
           <Link href="/shop" className="header-icon-link" aria-label="جست‌وجو"><Search size={20} /></Link>
+          <Link href="/account" className="header-icon-link account-link" aria-label="حساب کاربری"><UserRound size={19} /><span>حساب</span></Link>
           <Link href="/shop?favorites=true" className="header-icon-link favorites-link" aria-label="علاقه‌مندی‌ها"><Heart size={20} /><span>{favorites.length}</span></Link>
           <button className="cart-trigger" onClick={onCart} aria-label="سبد خرید"><ShoppingBag size={20} /><span>سبد من</span>{cartCount > 0 && <b>{cartCount}</b>}</button>
         </div>
@@ -96,20 +98,38 @@ export function SectionHeading({ eyebrow, title, description, action }: { eyebro
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { cart, cartTotal, changeQuantity, removeFromCart, clearCart } = useStore();
-  const [checkoutNote, setCheckoutNote] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   if (!open) return null;
   return (
     <div className="drawer-layer" role="dialog" aria-modal="true" aria-label="سبد خرید">
       <button className="drawer-backdrop" onClick={onClose} aria-label="بستن سبد خرید" />
       <aside className="cart-drawer">
         <div className="drawer-head"><div><span className="eyebrow">خرید شما</span><h2>سبد خرید <small>{cart.length} محصول</small></h2></div><button onClick={onClose} className="close-button" aria-label="بستن"><X size={20} /></button></div>
-        {cart.length === 0 ? <div className="empty-cart"><div className="empty-icon"><ShoppingBag size={28} /></div><h3>سبد خریدت هنوز خالیه</h3><p>از بین انتخاب‌های آرایشی، چیزی که حال دلت را بهتر می‌کند پیدا کن.</p><Button onClick={onClose} asChild><Link href="/shop">دیدن محصولات <ArrowLeft size={16} /></Link></Button></div> : <>
+        {checkoutOpen ? <CheckoutPanel cart={cart} total={cartTotal} onBack={() => setCheckoutOpen(false)} onDone={() => { clearCart(); setCheckoutOpen(false); onClose(); }} /> : cart.length === 0 ? <div className="empty-cart"><div className="empty-icon"><ShoppingBag size={28} /></div><h3>سبد خریدت هنوز خالیه</h3><p>از بین انتخاب‌های آرایشی، چیزی که حال دلت را بهتر می‌کند پیدا کن.</p><Button onClick={onClose} asChild><Link href="/shop">دیدن محصولات <ArrowLeft size={16} /></Link></Button></div> : <>
           <div className="cart-lines">{cart.map(line => <div key={line.product.id} className="cart-line"><img src={line.product.image} alt="" /><div className="cart-line-info"><Link href={`/product/${line.product.id}`} onClick={onClose}>{line.product.name}</Link><span>{formatPrice(line.product.price)}</span><div className="quantity-control"><button onClick={() => changeQuantity(line.product.id, line.quantity - 1)} aria-label="کم کردن"><Minus size={13} /></button><b>{line.quantity}</b><button onClick={() => changeQuantity(line.product.id, line.quantity + 1)} aria-label="زیاد کردن"><Plus size={13} /></button></div></div><button className="remove-line" onClick={() => removeFromCart(line.product.id)} aria-label="حذف"><Trash2 size={16} /></button></div>)}</div>
-          <div className="cart-summary"><div><span>جمع محصولات</span><strong>{formatPrice(cartTotal)}</strong></div><div><span>ارسال</span><span className="sage-text">رایگان</span></div><div className="cart-total"><span>مبلغ نهایی</span><strong>{formatPrice(cartTotal)}</strong></div><Button className="checkout-button" onClick={() => setCheckoutNote(true)}>ادامه برای ثبت سفارش <ArrowLeft size={17} /></Button><button className="clear-cart" onClick={clearCart}>خالی‌کردن سبد</button>{checkoutNote && <div className="checkout-note"><strong>لینک خرید آماده اتصال است.</strong><span>درگاه پرداخت و Shopify را بعداً از داشبورد زیرساخت وصل می‌کنیم.</span></div>}</div>
+          <div className="cart-summary"><div><span>جمع محصولات</span><strong>{formatPrice(cartTotal)}</strong></div><div><span>ارسال</span><span className="sage-text">رایگان</span></div><div className="cart-total"><span>مبلغ نهایی</span><strong>{formatPrice(cartTotal)}</strong></div><Button className="checkout-button" onClick={() => setCheckoutOpen(true)}>ادامه برای ثبت سفارش <ArrowLeft size={17} /></Button><button className="clear-cart" onClick={clearCart}>خالی‌کردن سبد</button></div>
         </>}
       </aside>
     </div>
   );
+}
+
+function CheckoutPanel({ cart, total, onBack, onDone }: { cart: CartLine[]; total: number; onBack: () => void; onDone: () => void }) {
+  const [form, setForm] = useState({ name: "", phone: "", address: "", postalCode: "" });
+  const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!form.name.trim() || !form.phone.trim() || !form.address.trim()) { toast.error("نام، شماره تماس و آدرس را وارد کنید"); return; }
+    setBusy(true);
+    const order = { customer: form, lines: cart.map(line => ({ productId: line.product.id, name: line.product.name, quantity: line.quantity, price: line.product.price })), total, paymentStatus: "pending" as const };
+    let remoteId = "";
+    try { remoteId = await createOrder(order); } catch { /* The order remains locally queued until Appwrite orders is configured. */ }
+    try { const saved = JSON.parse(localStorage.getItem("arayeshi-orders") || "[]"); localStorage.setItem("arayeshi-orders", JSON.stringify([{ ...order, id: remoteId || `local-${Date.now()}`, createdAt: new Date().toISOString() }, ...saved])); } catch { /* local persistence is optional */ }
+    setSuccess(true); setBusy(false); toast.success("سفارش شما ثبت شد");
+  };
+  if (success) return <div className="checkout-success"><div className="empty-icon"><Check size={28} /></div><h3>سفارش ثبت شد</h3><p>سفارش شما در وضعیت «در انتظار پرداخت» قرار گرفت. بعد از اتصال آدرس درگاه، همین فرم به پرداخت آنلاین منتقل می‌شود.</p><Button onClick={onDone}>بازگشت به فروشگاه <ArrowLeft size={16} /></Button></div>;
+  return <form className="checkout-panel" onSubmit={submit}><div className="checkout-panel-head"><button type="button" onClick={onBack}><ChevronLeft size={18} /> سبد خرید</button><span className="eyebrow">ثبت سفارش</span><h2>اطلاعات ارسال</h2><p>درگاه پرداخت فعلاً خالی است؛ سفارش بدون پرداخت آنلاین ذخیره می‌شود.</p></div><label>نام و نام خانوادگی<input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} required /></label><label>شماره تماس<input type="tel" value={form.phone} onChange={event => setForm({ ...form, phone: event.target.value })} placeholder="۰۹۱۲..." required /></label><label>آدرس کامل<textarea value={form.address} onChange={event => setForm({ ...form, address: event.target.value })} rows={3} required /></label><label>کد پستی<input value={form.postalCode} onChange={event => setForm({ ...form, postalCode: event.target.value })} placeholder="اختیاری" /></label><div className="gateway-placeholder"><strong>درگاه پرداخت</strong><span>آدرس درگاه بعداً از تنظیمات پروژه متصل می‌شود.</span><code>PAYMENT_GATEWAY_URL = ""</code></div><div className="checkout-total"><span>مبلغ قابل ثبت</span><strong>{formatPrice(total)}</strong></div><Button type="submit" disabled={busy}>{busy ? "در حال ثبت سفارش..." : "ثبت سفارش"} <ArrowLeft size={17} /></Button></form>;
 }
 
 export function SearchInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {

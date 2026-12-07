@@ -1,10 +1,12 @@
-export type ProductCategory = "همه" | "آرایش" | "مراقبت پوست" | "ابزار برقی" | "ابزار غیربرقی" | "مو";
+export type ProductCategory = string;
 
 export type Product = {
   id: string;
   name: string;
   slug: string;
-  category: Exclude<ProductCategory, "همه">;
+  category: string;
+  sku?: string;
+  brand?: string;
   type: string;
   price: number;
   compareAt?: number;
@@ -173,26 +175,20 @@ export let products: Product[] = [
   },
 ];
 
-export let categories: { label: ProductCategory; count?: number }[] = [
+const buildCategories = () => [
   { label: "همه", count: products.length },
-  { label: "آرایش", count: products.filter(p => p.category === "آرایش").length },
-  { label: "مراقبت پوست", count: products.filter(p => p.category === "مراقبت پوست").length },
-  { label: "ابزار برقی", count: products.filter(p => p.category === "ابزار برقی").length },
-  { label: "ابزار غیربرقی", count: products.filter(p => p.category === "ابزار غیربرقی").length },
-  { label: "مو", count: products.filter(p => p.category === "مو").length },
+  ...Array.from(new Set(products.map(product => product.category))).map(label => ({
+    label,
+    count: products.filter(product => product.category === label).length,
+  })),
 ];
+
+export let categories: { label: ProductCategory; count?: number }[] = buildCategories();
 
 export const formatPrice = (price: number) => `${new Intl.NumberFormat("fa-IR").format(price)} تومان`;
 export const getProduct = (id: string) => products.find(product => product.id === id);
 
 export function replaceProducts(nextProducts: Product[]) {
   products.splice(0, products.length, ...nextProducts);
-  categories = [
-    { label: "همه", count: products.length },
-    { label: "آرایش", count: products.filter(p => p.category === "آرایش").length },
-    { label: "مراقبت پوست", count: products.filter(p => p.category === "مراقبت پوست").length },
-    { label: "ابزار برقی", count: products.filter(p => p.category === "ابزار برقی").length },
-    { label: "ابزار غیربرقی", count: products.filter(p => p.category === "ابزار غیربرقی").length },
-    { label: "مو", count: products.filter(p => p.category === "مو").length },
-  ];
+  categories = buildCategories();
 }
