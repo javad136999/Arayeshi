@@ -5,6 +5,16 @@ const API_URL = (import.meta.env.VITE_API_URL || "https://arayeshi-api.arayeshi-
 const PUBLIC_APPWRITE_ENDPOINT = (import.meta.env.VITE_APPWRITE_ENDPOINT || "https://sgp.cloud.appwrite.io/v1").replace(/\/$/, "");
 const PUBLIC_APPWRITE_PROJECT_ID = String(import.meta.env.VITE_APPWRITE_PROJECT_ID || "");
 const LOCAL_PRODUCTS_KEY = "arayeshi-managed-products";
+const DEMO_PRODUCT_IDS = new Set([
+  "lipstick-velvet-01",
+  "serum-glow-30",
+  "silk-straightener-pro",
+  "brush-set-09",
+  "cream-blush-peach",
+  "hair-dryer-airflow",
+  "mirror-compact-rose",
+  "cleanser-cloud-foam",
+]);
 const CatalogContext = createContext({ loading: false, apiUrl: API_URL });
 
 type AppwriteConfig = { endpoint: string; projectId: string; databaseId: string; productsCollectionId: string };
@@ -18,7 +28,9 @@ async function loadFromAppwrite(): Promise<Product[]> {
   const response = await fetch(documentsUrl, { headers: { "X-Appwrite-Project": config.projectId } });
   if (!response.ok) throw new Error("Appwrite catalog unavailable");
   const payload = await response.json() as { documents?: Array<Record<string, any>> };
-  return (payload.documents || []).filter(row => row.is_active !== false).map(normalizeProduct);
+  return (payload.documents || [])
+    .filter(row => row.is_active !== false && !DEMO_PRODUCT_IDS.has(String(row.$id || row.id)))
+    .map(normalizeProduct);
 }
 
 function normalizeProduct(row: Record<string, any>): Product {
@@ -42,8 +54,11 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length) {
-          localProducts = parsed;
-          replaceProducts(parsed);
+          localProducts = parsed.filter(product => !DEMO_PRODUCT_IDS.has(String(product.id)));
+          if (localProducts.length !== parsed.length) {
+            window.localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(localProducts));
+          }
+          replaceProducts(localProducts);
         }
       }
     } catch {
@@ -54,12 +69,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         if (nextProducts.length) {
           const merged = new Map<string, Product>();
           [...nextProducts, ...localProducts].forEach(product => merged.set(product.id, product));
-          replaceProducts(Array.from(merged.values()));
+          replaceProducts(Array.from(merged.values()).filter(product => !DEMO_PRODUCT_IDS.has(product.id)));
         }
       })
       .catch(() => fetch(`${API_URL}/api/products?limit=100`, { signal: controller.signal })
         .then(response => response.ok ? response.json() : Promise.reject(new Error("catalog unavailable")))
-        .then(payload => { if (Array.isArray(payload.products) && payload.products.length) replaceProducts(payload.products.map(normalizeProduct)); }))
+      .then(payload => {
+        const products = (payload as { products?: Array<Record<string, any>> }).products;
+        if (Array.isArray(products) && products.length) {
+          replaceProducts(products.map(normalizeProduct).filter(product => !DEMO_PRODUCT_IDS.has(product.id)));
+        }
+      }))
       .catch(() => undefined)
       .finally(() => setLoading(false));
     return () => controller.abort();
