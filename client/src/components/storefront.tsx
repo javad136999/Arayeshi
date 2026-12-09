@@ -29,7 +29,7 @@ export function Header({ onCart }: { onCart: () => void }) {
 
   return (
     <header className="site-header">
-      <div className="announcement"><Sparkles size={14} /> خرید آسان از یک فروشگاه برای همه نیازها <span>·</span> ارسال و پرداخت امن</div>
+      <div className="announcement"><Sparkles size={14} /> خرید از درب کارخانه <span>·</span> کمترین قیمت</div>
       <div className="container header-main">
         <button className="mobile-menu-button" onClick={() => setMobileOpen(open => !open)} aria-label="باز کردن منو"><span /><span /></button>
         <BrandMark />

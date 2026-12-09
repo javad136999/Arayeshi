@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="تصویر کالا">
+  <rect width="800" height="800" fill="#e9eef5"/>
+  <circle cx="400" cy="360" r="180" fill="none" stroke="#8ea6c0" stroke-width="8" opacity=".7"/>
+  <path d="M270 390h260v150H270zM300 390v-55h200v55M330 300h140" fill="none" stroke="#152238" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M245 585h310" stroke="#f08a24" stroke-width="12" stroke-linecap="round"/>
+</svg>

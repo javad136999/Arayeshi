@@ -75,7 +75,7 @@ export default function Dashboard() {
     const product: Product = {
       id, name: draft.name.trim(), slug: slugify(draft.name), category: draft.category.trim(), type: draft.type.trim() || "محصول",
       sku: draft.sku.trim() || undefined, brand: draft.brand.trim() || undefined, price: Number(draft.price), compareAt: draft.compareAt ? Number(draft.compareAt) : undefined,
-      stock: Math.max(0, Number(draft.stock) || 0), rating: 0, reviews: 0, image: draft.image || "/manus-storage/async-images/JvqVPVXdPfX83fG783giU1/image-2.webp", accent: draft.accent,
+      stock: Math.max(0, Number(draft.stock) || 0), rating: 0, reviews: 0, image: draft.image || "/marketplace-placeholder.svg", accent: draft.accent,
       shortDescription: draft.shortDescription.trim() || draft.description.trim().slice(0, 120), description: draft.description.trim(), specs: draft.specs.split("\n").map(item => item.trim()).filter(Boolean), purchaseUrl: draft.purchaseUrl.trim() || "#connect-payment",
     };
     try {
