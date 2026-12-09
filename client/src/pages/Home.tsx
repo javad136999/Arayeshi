@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpLeft, Boxes, Check, Clock3, Package, ShieldCheck, Sparkles, Star, Truck } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Boxes, Check, Clock3, Package, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { categories, products } from "@/data/products";
@@ -17,7 +17,7 @@ export default function Home() {
       <section className="hero-section">
         <div className="container hero-layout">
           <div className="hero-copy"><span className="eyebrow hero-eyebrow"><Sparkles size={14} /> خرید مستقیم از کارخانه</span><h1>خرید مستقیم،<br /><em>کمترین قیمت</em></h1><p>کالاهای متنوع را با مشخصات شفاف، قیمت منصفانه و تجربه‌ای ساده از یک فروشگاه حرفه‌ای تهیه کنید.</p><div className="hero-actions"><Button size="lg" asChild><Link href="/shop">مشاهده فروشگاه <ArrowLeft size={18} /></Link></Button><Link href="/dashboard" className="text-link">مدیریت فروشگاه <ArrowUpLeft size={17} /></Link></div><div className="hero-note"><div className="mini-avatars"><span>ک</span><span>م</span><span>ف</span></div><span>یک بازار برای همه نیازها<br /><b>خرید از درب کارخانه، کمترین قیمت</b></span></div></div>
-          <div className="hero-visual"><div className="marketplace-visual"><div className="visual-orbit orbit-one" /><div className="visual-orbit orbit-two" /><div className="visual-box box-main"><Boxes size={68} strokeWidth={1.2} /><strong>همه کالاها</strong><small>انتخاب‌های مستقیم و متنوع</small></div><div className="visual-box box-small"><Truck size={22} /><span>ارسال سریع</span></div></div><div className="hero-floating-card"><span>۰۱</span><div><strong>خرید از درب کارخانه</strong><small>قیمت کمتر برای همه</small></div><ArrowUpLeft size={18} /></div><div className="hero-stamp">smart<br /><b>market</b></div></div>
+          <div className="hero-visual"><div className="marketplace-visual"><img src="/manus-storage/public/async-images/AgAxPJd36kpNViQfAadJBz/image-1.webp" alt="کلاژ کالاهای ساختمانی، کشاورزی، صنعتی، برقی، خوراکی و آرایشی" /><div className="visual-overlay"><Boxes size={34} /><strong>همه کالاها</strong><small>انتخاب‌های مستقیم و متنوع</small></div></div><div className="hero-floating-card"><span>۰۱</span><div><strong>خرید از درب کارخانه</strong><small>قیمت کمتر برای همه</small></div><ArrowUpLeft size={18} /></div><div className="hero-stamp">smart<br /><b>market</b></div></div>
         </div>
       </section>
 

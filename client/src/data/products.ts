@@ -25,9 +25,15 @@ export type Product = {
 
 export let products: Product[] = [];
 
+const defaultCategories = [
+  "کاشی و سرامیک", "سنگ و مصالح ساختمانی", "سیمان، آجر و گچ", "لوازم ساختمانی و تاسیسات",
+  "محصولات کشاورزی", "ابزار و تجهیزات صنعتی", "لوازم برقی ایرانی", "لوازم برقی خارجی",
+  "لوازم خانه و آشپزخانه", "خوراکی و مواد غذایی", "لوازم آرایشی و بهداشتی", "پوشاک و اکسسوری", "سایر کالاها",
+];
+
 const buildCategories = () => [
   { label: "همه", count: products.length },
-  ...Array.from(new Set(products.map(product => product.category))).map(label => ({
+  ...Array.from(new Set([...defaultCategories, ...products.map(product => product.category)])).map(label => ({
     label,
     count: products.filter(product => product.category === label).length,
   })),
