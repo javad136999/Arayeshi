@@ -9,9 +9,9 @@ import { createOrder } from "@/lib/appwriteClient";
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group flex items-center gap-3" aria-label="آرایشی، صفحه اصلی">
+    <Link href="/" className="group flex items-center gap-3" aria-label="بازارینو، صفحه اصلی">
       <span className="brand-mark" aria-hidden="true"><span /><span /><span /><span /></span>
-      {!compact && <span className="brand-wordmark">آرایشی</span>}
+      {!compact && <span className="brand-wordmark">بازارینو</span>}
     </Link>
   );
 }
@@ -21,15 +21,15 @@ export function Header({ onCart }: { onCart: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { cartCount, favorites } = useStore();
   const navItems = [
-    { href: "/shop", label: "فروشگاه" },
-    { href: "/shop?category=مراقبت پوست", label: "مراقبت پوست" },
-    { href: "/shop?category=ابزار برقی", label: "ابزار برقی" },
-    { href: "/shop?category=آرایش", label: "آرایش" },
+    { href: "/shop", label: "همه کالاها" },
+    { href: "/shop?sort=featured", label: "پیشنهادهای ویژه" },
+    { href: "/shop?sort=newest", label: "جدیدترین‌ها" },
+    { href: "/shop?sort=price-low", label: "خرید اقتصادی" },
   ];
 
   return (
     <header className="site-header">
-      <div className="announcement"><Sparkles size={14} /> ارسال رایگان برای سفارش‌های بالای ۱ میلیون تومان <span>·</span> پرداخت امن به‌زودی فعال می‌شود</div>
+      <div className="announcement"><Sparkles size={14} /> خرید آسان از یک فروشگاه برای همه نیازها <span>·</span> ارسال و پرداخت امن</div>
       <div className="container header-main">
         <button className="mobile-menu-button" onClick={() => setMobileOpen(open => !open)} aria-label="باز کردن منو"><span /><span /></button>
         <BrandMark />
@@ -56,12 +56,12 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
-        <div className="footer-brand"><BrandMark /><p>انتخاب‌های کوچک، حس بزرگ.<br />یک روتین زیبا از انتخاب‌های دقیق شروع می‌شود.</p><div className="footer-social"><span>اینستاگرام</span><span>پشتیبانی</span></div></div>
-        <div><h4>خرید</h4><Link href="/shop">همه محصولات</Link><Link href="/shop?category=آرایش">لوازم آرایشی</Link><Link href="/shop?category=مراقبت پوست">مراقبت پوست</Link><Link href="/shop?category=ابزار برقی">ابزار برقی</Link></div>
+        <div className="footer-brand"><BrandMark /><p>یک تجربه‌ی ساده برای پیدا کردن کالاهای مورد نیاز.<br />انتخاب، مقایسه و خرید در یک مسیر روشن.</p><div className="footer-social"><span>شبکه‌های اجتماعی</span><span>پشتیبانی</span></div></div>
+        <div><h4>خرید</h4><Link href="/shop">همه کالاها</Link><Link href="/shop?sort=featured">پیشنهادهای ویژه</Link><Link href="/shop?sort=newest">جدیدترین کالاها</Link><Link href="/shop?sort=price-low">خرید اقتصادی</Link></div>
         <div><h4>راهنما</h4><a href="#shipping">شیوه ارسال</a><a href="#returns">تعویض و مرجوعی</a><a href="#care">راهنمای انتخاب</a><a href="#faq">سوالات متداول</a></div>
-        <div className="newsletter"><p className="eyebrow">باشگاه آرایشی</p><h3>هر هفته، یک انتخاب تازه.</h3><p>برای دریافت پیشنهادهای خاص و معرفی محصولات جدید، ایمیلتان را ثبت کنید.</p><div className="newsletter-form"><input placeholder="ایمیل شما" aria-label="ایمیل شما" /><Button size="sm">ثبت</Button></div></div>
+        <div className="newsletter"><p className="eyebrow">خبرهای فروشگاه</p><h3>هر هفته، یک انتخاب تازه.</h3><p>برای دریافت پیشنهادها و معرفی کالاهای جدید، ایمیلتان را ثبت کنید.</p><div className="newsletter-form"><input placeholder="ایمیل شما" aria-label="ایمیل شما" /><Button size="sm">ثبت</Button></div></div>
       </div>
-      <div className="container footer-bottom"><span>© ۱۴۰۴ آرایشی. همه حقوق محفوظ است.</span><span>ساخته‌شده برای یک تجربه‌ی بهتر از زیبایی.</span></div>
+      <div className="container footer-bottom"><span>© ۱۴۰۴ بازارینو. همه حقوق محفوظ است.</span><span>ساخته‌شده برای یک خرید ساده و مطمئن.</span></div>
     </footer>
   );
 }
@@ -83,7 +83,7 @@ export function ProductCard({ product, view = "grid" }: { product: Product; view
         <button className="quick-add" onClick={add}><Plus size={16} /> افزودن به سبد</button>
       </div>
       <div className="product-card-content">
-        <div className="product-card-meta"><span>{product.category}</span><span className="rating">★ {product.rating}</span></div>
+        <div className="product-card-meta"><span>{product.category}</span><span className="rating">★ {product.rating ? product.rating : "بدون امتیاز"}</span></div>
         <Link href={`/product/${product.id}`} className="product-title">{product.name}</Link>
         <p>{product.shortDescription}</p>
         <div className="product-card-bottom"><div><strong>{formatPrice(product.price)}</strong>{product.compareAt && <del>{formatPrice(product.compareAt)}</del>}</div><span className={product.stock < 8 ? "low-stock" : "in-stock"}>{product.stock < 8 ? `فقط ${product.stock} عدد` : "موجود"}</span></div>
@@ -105,7 +105,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       <button className="drawer-backdrop" onClick={onClose} aria-label="بستن سبد خرید" />
       <aside className="cart-drawer">
         <div className="drawer-head"><div><span className="eyebrow">خرید شما</span><h2>سبد خرید <small>{cart.length} محصول</small></h2></div><button onClick={onClose} className="close-button" aria-label="بستن"><X size={20} /></button></div>
-        {checkoutOpen ? <CheckoutPanel cart={cart} total={cartTotal} onBack={() => setCheckoutOpen(false)} onDone={() => { clearCart(); setCheckoutOpen(false); onClose(); }} /> : cart.length === 0 ? <div className="empty-cart"><div className="empty-icon"><ShoppingBag size={28} /></div><h3>سبد خریدت هنوز خالیه</h3><p>از بین انتخاب‌های آرایشی، چیزی که حال دلت را بهتر می‌کند پیدا کن.</p><Button onClick={onClose} asChild><Link href="/shop">دیدن محصولات <ArrowLeft size={16} /></Link></Button></div> : <>
+        {checkoutOpen ? <CheckoutPanel cart={cart} total={cartTotal} onBack={() => setCheckoutOpen(false)} onDone={() => { clearCart(); setCheckoutOpen(false); onClose(); }} /> : cart.length === 0 ? <div className="empty-cart"><div className="empty-icon"><ShoppingBag size={28} /></div><h3>سبد خریدت هنوز خالیه</h3><p>کالاهای مورد نیازت را پیدا کن و برای خرید به سبد اضافه کن.</p><Button onClick={onClose} asChild><Link href="/shop">مشاهده کالاها <ArrowLeft size={16} /></Link></Button></div> : <>
           <div className="cart-lines">{cart.map(line => <div key={line.product.id} className="cart-line"><img src={line.product.image} alt="" /><div className="cart-line-info"><Link href={`/product/${line.product.id}`} onClick={onClose}>{line.product.name}</Link><span>{formatPrice(line.product.price)}</span><div className="quantity-control"><button onClick={() => changeQuantity(line.product.id, line.quantity - 1)} aria-label="کم کردن"><Minus size={13} /></button><b>{line.quantity}</b><button onClick={() => changeQuantity(line.product.id, line.quantity + 1)} aria-label="زیاد کردن"><Plus size={13} /></button></div></div><button className="remove-line" onClick={() => removeFromCart(line.product.id)} aria-label="حذف"><Trash2 size={16} /></button></div>)}</div>
           <div className="cart-summary"><div><span>جمع محصولات</span><strong>{formatPrice(cartTotal)}</strong></div><div><span>ارسال</span><span className="sage-text">رایگان</span></div><div className="cart-total"><span>مبلغ نهایی</span><strong>{formatPrice(cartTotal)}</strong></div><Button className="checkout-button" onClick={() => setCheckoutOpen(true)}>ادامه برای ثبت سفارش <ArrowLeft size={17} /></Button><button className="clear-cart" onClick={clearCart}>خالی‌کردن سبد</button></div>
         </>}
