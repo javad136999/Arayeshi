@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"آرایشی | فروشگاه زیبایی"},{"path":"/shop","title":"فروشگاه محصولات زیبایی"},{"path":"/product/:id","title":"جزئیات محصول"},{"path":"/account","title":"حساب کاربری"},{"path":"/dashboard","title":"داشبورد مدیریت"},{"path":"/404","title":"صفحه پیدا نشد"}]}
+{"routes":[{"path":"/","title":"بازارینو | فروشگاه آنلاین همه کالاها"},{"path":"/shop","title":"فروشگاه همه کالاها"},{"path":"/product/:id","title":"جزئیات کالا"},{"path":"/account","title":"حساب کاربری"},{"path":"/dashboard","title":"داشبورد مدیریت"},{"path":"/404","title":"صفحه پیدا نشد"}]}
